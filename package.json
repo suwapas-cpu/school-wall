@@ -1,0 +1,34 @@
+{
+  "name": "school-wall",
+  "version": "1.0.0",
+  "description": "School Wall: compare Bangkok government high schools",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suwapas-cpu/school-wall.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/suwapas-cpu/school-wall/issues"
+  },
+  "homepage": "https://github.com/suwapas-cpu/school-wall#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "typescript": "5.9"
+  },
+  "private": true
+}
