@@ -81,7 +81,12 @@ const cached = unstable_cache(
 
 export async function getSiteData(): Promise<SiteData> {
   try {
-    return await cached();
+    const d = await cached();
+    if (d.mode === "empty" && config.supabaseUrl) {
+      const raw = await loadRaw();
+      return { schools: build(raw), sources: raw.sources, mode: raw.mode, error: raw.error };
+    }
+    return d;
   } catch (e) {
     return { schools: [], sources: [], mode: "empty", error: String(e) };
   }
