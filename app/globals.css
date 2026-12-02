@@ -1,14 +1,11 @@
 /* School Wall brand: School Blue #0047BB, Ink Navy #13294B, Marigold #FFB81C, IBM Plex Sans Thai */
 /* School Wall brand (final 2026-12-02): Cloud Dancer #F0EEE9 page, white cards, Ink Navy #13294B primary,
    Amber #F2A900 accent only (never text on light), IBM Plex Sans Thai */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
   --bg:#F0EEE9;--card:#FFFFFF;--ink:#13294B;--mut:#4A5D80;--blue:#13294B;--onblue:#FFFFFF;--sky:#E6E3DC;--line:#D9D5CC;
   --gold:#F2A900;--goldbg:#FCEFC9;--goldink:#13294B;
   --go:#06C755;--green:#178a43;--badge:#0047BB;--grey:#8a97a8;
   --l1:#13294B;--l2:#9AA6BD;--l3:#4A5D80}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#0E1A30;--card:#16233D;--ink:#F0EEE9;--mut:#9AA6BD;--blue:#C9CFDA;--onblue:#13294B;--sky:#1C2B48;--line:#2A3B5C;
-  --goldbg:#3A2C08;--goldink:#F2A900;--green:#3ccf74;--badge:#7aa2ff;--grey:#7d8ba0;--l1:#F0EEE9;--l2:#9AA6BD;--l3:#C9CFDA}}
 :root[data-theme=dark]{
   --bg:#0E1A30;--card:#16233D;--ink:#F0EEE9;--mut:#9AA6BD;--blue:#C9CFDA;--onblue:#13294B;--sky:#1C2B48;--line:#2A3B5C;
   --goldbg:#3A2C08;--goldink:#F2A900;--green:#3ccf74;--badge:#7aa2ff;--grey:#7d8ba0;--l1:#F0EEE9;--l2:#9AA6BD;--l3:#C9CFDA}
