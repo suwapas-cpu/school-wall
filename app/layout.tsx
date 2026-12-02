@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "เทียบโรงเรียนรัฐในกรุงเทพฯ ดูว่าสอบเข้ายากแค่ไหน และผลการเรียนต่อมหาวิทยาลัย ทุกตัวเลขมีที่มาให้ตรวจสอบ",
   openGraph: { siteName: "School Wall", locale: "th_TH", type: "website" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F0EEE9" }, { media: "(prefers-color-scheme: dark)", color: "#0E1A30" }] };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#F0EEE9" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = loginEnabled() ? await getSession() : null;
