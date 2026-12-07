@@ -67,6 +67,20 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     return v.filter((x) => x >= 0).length > 1 ? v.indexOf(Math.max(...v)) : -1;
   };
   const lv = (s: School, i: number, l: Level) => {
+    if (s.sector === "private") {
+      const f = s.fees[l === "M1" ? "fee_m1_regular" : "fee_m4_regular"];
+      const ep = s.fees[l === "M1" ? "fee_m1_ep" : "fee_m4_ep"];
+      return (
+        <div>
+          <span className="k">ค่าเรียนต่อปี {LV[l]} (เอกชน)</span>
+          {f ? (<>
+            <div className="rt">{nf(f.value)}</div>
+            <span className="k">บาท · หลักสูตรปกติ เริ่มต้น · ปี {f.year}{ep ? ` · EP ${nf(ep.value)}` : ""}</span>
+            <Mark compact mark={f.mark} items={[{ label: "หลักสูตรปกติ", fact: f }, ...(ep ? [{ label: "English Program", fact: ep }] : [])]} />
+          </>) : <span className="k">โรงเรียนยังไม่เปิดเผย</span>}
+        </div>
+      );
+    }
     const r = s.latest[l];
     return (
       <div className={r && ageOf(r.year, current) >= 2 ? "old" : ""}>
@@ -104,7 +118,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
       </div>
       {left && <p className="hint">{left}</p>}
       <Legend />
-      <p className="hint">&quot;สอบเข้ายากแค่ไหน&quot; คือจำนวนผู้สมัครต่อ 1 ที่นั่ง ห้องเรียนปกติ บอกความนิยม ไม่ได้บอกคุณภาพการสอน</p>
+      <p className="hint">&quot;สอบเข้ายากแค่ไหน&quot; คือจำนวนผู้สมัครต่อ 1 ที่นั่ง ห้องเรียนปกติ บอกความนิยม ไม่ได้บอกคุณภาพการสอน{ss.some((s) => s.sector === "private") && " · โรงเรียนเอกชนจัดสอบเอง จึงแสดงค่าเรียนต่อปีแทน"}</p>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 # School Wall
 
-เว็บเทียบโรงเรียนรัฐ กทม. สำหรับผู้ปกครองที่กำลังเลือกโรงเรียน ม.1 / ม.4
-A Thai website for parents comparing Bangkok government high schools. Built with Next.js, hosted on Vercel, data in Supabase.
+เว็บเทียบโรงเรียนรัฐและเอกชน กทม. สำหรับผู้ปกครองที่กำลังเลือกโรงเรียน ม.1 / ม.4
+A Thai website for parents comparing Bangkok government and mid-tier private high schools. Built with Next.js, hosted on Vercel, data in Supabase.
 
 ## The one rule
 
@@ -15,6 +15,10 @@ Every number carries a source mark you can tap for proof:
 | Blue badge | Sent and signed by the school, checked by us |
 | Grey dot | One news source |
 
+## Private schools
+
+Private schools run their own entrance exams, so there is no official applicants-per-seat number. Their cards show the yearly fee (cheapest regular track, plus English Program), one-off entry costs, programs and admission dates, all from the school's own published sheet. Schools without a published fee show "ยังไม่เปิดเผย".
+
 ## Pages
 
 - `/` compare tool (pick 2-3 schools) and school list with search
@@ -27,7 +31,7 @@ Every number carries a source mark you can tap for proof:
 
 ## Setup
 
-1. In Supabase SQL editor, run `supabase/004_website.sql` (after the data engine files 001-003).
+1. In Supabase SQL editor, run `supabase/004_website.sql` (after the data engine files 001-003), then `007_private_schools.sql`. Run `008_approve_private_batch_1.sql` once the private-school numbers are approved.
 2. In Vercel, import this repo and add the variables from `.env.example`.
 3. LINE Login: in LINE Developers, set the callback URL to `https://YOUR-DOMAIN/api/auth/line/callback`.
 
