@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Level, School } from "@/lib/types";
+import type { Level, School, Sector } from "@/lib/types";
 import { LV } from "@/lib/format";
-import { SchoolCard } from "./SchoolCard";
+import { SchoolCard, hasData } from "./SchoolCard";
 
 const KEY = "sw-pick";
 
@@ -12,6 +12,7 @@ export function HomeTool({ schools, current, hint, pick }: { schools: School[]; 
   const [level, setLevel] = useState<Level>("M4");
   const [sel, setSel] = useState<number[]>([]);
   const [q, setQ] = useState("");
+  const [sector, setSector] = useState<Sector | "all">("all");
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
@@ -37,11 +38,18 @@ export function HomeTool({ schools, current, hint, pick }: { schools: School[]; 
 
   const sorted = useMemo(() => schools.slice().sort((a, b) => a.name_th.localeCompare(b.name_th, "th")), [schools]);
   const qq = q.trim().toLowerCase();
-  const list = schools.filter((s) => !qq || s.name_th.includes(qq) || (s.name_en || "").toLowerCase().includes(qq) || (s.district || "").toLowerCase().includes(qq));
-  // admission % first, then how hard to get in
+  const nPriv = schools.filter((s) => s.sector === "private").length;
+  const list = schools.filter((s) => sector === "all" || s.sector === sector).filter((s) => !qq || s.name_th.includes(qq) || (s.name_en || "").toLowerCase().includes(qq) || (s.district || "").toLowerCase().includes(qq));
+  // admission % first, then how hard to get in; private schools with a published fee after government ones
   const score = (s: School) => (s.uni ? 1000 + s.uni.value : 0) + (s.latest[level]?.ratio || 0);
-  const has = list.filter((s) => s.latest[level] || s.uni).sort((a, b) => score(b) - score(a));
-  const no = list.filter((s) => !s.latest[level] && !s.uni);
+  const has = list.filter((s) => hasData(s, level)).sort((a, b) => score(b) - score(a) || a.name_th.localeCompare(b.name_th, "th"));
+  const no = list.filter((s) => !hasData(s, level));
+  const sectorSeg = nPriv > 0 && (
+    <div className="seg" role="group" aria-label="ประเภทโรงเรียน">
+      {([["all", "ทั้งหมด"], ["government", "รัฐ"], ["private", "เอกชน"]] as const).map(([k, t]) =>
+        <button key={k} type="button" aria-pressed={k === sector} onClick={() => setSector(k)}>{t}</button>)}
+    </div>
+  );
   const seg = (
     <div className="seg" role="group" aria-label="ระดับชั้น">
       {(["M1", "M4"] as Level[]).map((k) => <button key={k} type="button" aria-pressed={k === level} onClick={() => setLevel(k)}>{LV[k]}</button>)}
@@ -70,11 +78,12 @@ export function HomeTool({ schools, current, hint, pick }: { schools: School[]; 
 
       <div className="help" id="list" style={{ scrollMarginTop: 130 }}>
         <h2>รายชื่อโรงเรียน ({schools.length} แห่ง)</h2>
-        <p className="hint" style={{ margin: 0 }}>เรียงจากโรงเรียนที่เปิดเผยผลเรียนต่อมหาวิทยาลัยก่อน แล้วตามความยากในการสอบเข้า · ห้องเรียนปกติ · ปีล่าสุดที่มีข้อมูล</p>
+        <p className="hint" style={{ margin: 0 }}>เรียงจากโรงเรียนที่เปิดเผยผลเรียนต่อมหาวิทยาลัยก่อน แล้วตามความยากในการสอบเข้า · ห้องเรียนปกติ · ปีล่าสุดที่มีข้อมูล{nPriv > 0 && " · โรงเรียนเอกชนแสดงค่าเรียนต่อปีแทน เพราะโรงเรียนเอกชนจัดสอบเอง ไม่มีตัวเลขผู้สมัครต่อที่นั่งจากหน่วยงานรัฐ"}</p>
       </div>
       <div className="tools">
         <input type="search" placeholder="ค้นหาชื่อโรงเรียน หรือเขต" value={q} onChange={(e) => setQ(e.target.value)} aria-label="ค้นหาโรงเรียน" />
         {seg}
+        {sectorSeg}
       </div>
       {msg && <p className="na" role="status">{msg}</p>}
       <div className="grid">{has.length ? has.map(card) : <p className="na">{list.length ? `ยังไม่มีข้อมูล ${LV[level]} ที่ตรวจแล้ว` : "ไม่พบโรงเรียนที่ค้นหา"}</p>}</div>

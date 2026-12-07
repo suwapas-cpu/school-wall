@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getSchool, getSiteData } from "@/lib/data";
 import { currentAcademicYear } from "@/lib/config";
-import { LV, ageOf, nf, ratioText } from "@/lib/format";
+import { AFFIL_TH, GENDER_TH, LV, SECTOR_TH, ageOf, nf, ratioText, thDate } from "@/lib/format";
 import type { Level, School } from "@/lib/types";
 import { Mark } from "@/components/Mark";
 import { FollowButton } from "@/components/Follow";
@@ -18,7 +18,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { school } = await getSchool(Number((await params).id));
-  return school ? { title: `โรงเรียน${school.name_th}`, description: `ข้อมูลโรงเรียน${school.name_th}: สอบเข้า ม.1 ม.4 ยากแค่ไหน และผลการเรียนต่อมหาวิทยาลัย พร้อมที่มาของทุกตัวเลข` } : {};
+  return school ? { title: `โรงเรียน${school.name_th}`, description: `ข้อมูลโรงเรียน${school.name_th}: ${school.sector === "private" ? "ค่าเรียน กำหนดการรับสมัคร" : "สอบเข้า ม.1 ม.4 ยากแค่ไหน"} และผลการเรียนต่อมหาวิทยาลัย พร้อมที่มาของทุกตัวเลข` } : {};
 }
 
 function LevelCard({ s, level, current }: { s: School; level: Level; current: number }) {
@@ -36,6 +36,58 @@ function LevelCard({ s, level, current }: { s: School; level: Level; current: nu
   );
 }
 
+function FeeCard({ s, level }: { s: School; level: Level }) {
+  const k = level === "M1" ? "m1" : "m4";
+  const reg = s.fees[`fee_${k}_regular`], ep = s.fees[`fee_${k}_ep`], entry = s.fees[`entry_${k}_regular`];
+  const items = [
+    ...(reg ? [{ label: "หลักสูตรปกติ", fact: reg }] : []),
+    ...(ep ? [{ label: "English Program", fact: ep }] : []),
+    ...(entry ? [{ label: "ค่าแรกเข้า", fact: entry }] : []),
+  ];
+  return (
+    <div className="card">
+      <span className="k">ค่าเรียนต่อปี {LV[level]}</span>
+      {reg || ep ? (<>
+        {reg && <><div className="big">{nf(reg.value)} <small>บาท</small></div><span className="k">หลักสูตรปกติ เริ่มต้น · ปีการศึกษา {reg.year}</span></>}
+        {ep && <span className="k">English Program {nf(ep.value)} บาท/ปี</span>}
+        {entry && <span className="k">ค่าแรกเข้า (จ่ายครั้งเดียว) {nf(entry.value)} บาท</span>}
+        <Mark mark={items[0].fact.mark} items={items} />
+      </>) : <p className="na">โรงเรียนยังไม่เปิดเผยค่าเรียนบนเว็บไซต์ เราจะแสดงทันทีที่โรงเรียนเผยแพร่หรือส่งให้เรา</p>}
+    </div>
+  );
+}
+
+function RoundsCard({ s, current }: { s: School; current: number }) {
+  const r = s.rounds.find((x) => x.year >= current + 1);
+  const row = (t: string, a: string | null, b?: string | null) => a ? <tr><td>{t}</td><td>{thDate(a)}{b ? ` - ${thDate(b)}` : ""}</td></tr> : null;
+  return (
+    <div className="card">
+      <h2>กำหนดการรับสมัคร ปีการศึกษา {current + 1}</h2>
+      {r ? (<>
+        <table><tbody>
+          {row("เปิดรับสมัคร", r.apply_open, r.apply_close)}
+          {row("วันสอบ", r.exam_date)}
+          {row("ประกาศผล", r.result_date)}
+          {row("มอบตัว", r.enrol_date)}
+        </tbody></table>
+        <p className="hint">โรงเรียนจัดสอบเอง{r.note ? ` · ${r.note}` : ""} · ที่มา: {r.source.publisher || r.source.title}{r.source.url && <> · <a href={r.source.url} target="_blank" rel="noopener noreferrer">ดูต้นฉบับ</a></>}</p>
+      </>) : <p className="k" style={{ fontSize: 15 }}>ยังไม่พบกำหนดการที่โรงเรียนเผยแพร่ เปิดแจ้งเตือนไว้ เราจะส่งให้ทาง LINE เมื่อพบ</p>}
+      <div style={{ marginTop: 10 }}><FollowButton /></div>
+    </div>
+  );
+}
+
+function ProgramsCard({ s }: { s: School }) {
+  if (!s.programs.length) return null;
+  const by = (lv: string) => s.programs.filter((p) => p.level === lv).map((p) => p.name_th);
+  return (
+    <div className="card">
+      <h2>แผนการเรียนที่เปิดรับ</h2>
+      {(["M1", "M4"] as Level[]).map((lv) => by(lv).length > 0 && <p key={lv}><b>{LV[lv]}</b> · {by(lv).join(" · ")}</p>)}
+    </div>
+  );
+}
+
 export default async function SchoolPage({ params }: { params: Promise<{ id: string }> }) {
   const { school: s } = await getSchool(Number((await params).id));
   if (!s) notFound();
@@ -47,6 +99,7 @@ export default async function SchoolPage({ params }: { params: Promise<{ id: str
       <div className="title" style={{ paddingTop: 10 }}>
         <h1>{s.name_th}</h1>
         <p>{s.name_en}{s.district ? ` · เขต ${s.district}` : ""}{s.area_office ? ` · ${s.area_office}` : ""}</p>
+        <p><span className={`tag ${s.sector}`}>โรงเรียน{SECTOR_TH[s.sector]}</span>{s.affiliation && AFFIL_TH[s.affiliation] ? ` · ${AFFIL_TH[s.affiliation]}` : ""}{s.gender && GENDER_TH[s.gender] ? ` · รับนักเรียน${GENDER_TH[s.gender]} (ม.1-ม.4)` : ""}{s.website && <> · <a href={s.website} target="_blank" rel="noopener noreferrer">เว็บไซต์โรงเรียน</a></>}</p>
       </div>
       <Link className="add btn" style={{ marginTop: 10 }} href={`/?pick=${s.id}#list`}>+ เพิ่มเพื่อเทียบ</Link>
 
@@ -59,9 +112,13 @@ export default async function SchoolPage({ params }: { params: Promise<{ id: str
         </>) : <p className="na">โรงเรียนยังไม่เปิดเผยผลการเรียนต่อมหาวิทยาลัย เราจะแสดงทันทีที่โรงเรียนเผยแพร่หรือส่งเอกสารยืนยัน</p>}
       </div>
 
-      <div className="two"><LevelCard s={s} level="M1" current={current} /><LevelCard s={s} level="M4" current={current} /></div>
+      {s.sector === "private" ? (<>
+        <div className="two"><FeeCard s={s} level="M1" /><FeeCard s={s} level="M4" /></div>
+        <ProgramsCard s={s} />
+        <RoundsCard s={s} current={current} />
+      </>) : <div className="two"><LevelCard s={s} level="M1" current={current} /><LevelCard s={s} level="M4" current={current} /></div>}
 
-      {rows.length > 0 && (
+      {s.sector !== "private" && rows.length > 0 && (
         <div className="card">
           <h2>ย้อนหลัง</h2>
           <div className="scroll">
@@ -77,11 +134,13 @@ export default async function SchoolPage({ params }: { params: Promise<{ id: str
         </div>
       )}
 
-      <div className="card">
-        <h2>กำหนดการรับสมัคร ปีการศึกษา {current + 1}</h2>
-        <p className="k" style={{ fontSize: 15 }}>ยังไม่ประกาศ เปิดแจ้งเตือนไว้ เราจะส่งให้ทาง LINE ทันทีที่ประกาศ</p>
-        <div style={{ marginTop: 10 }}><FollowButton /></div>
-      </div>
+      {s.sector !== "private" && (
+        <div className="card">
+          <h2>กำหนดการรับสมัคร ปีการศึกษา {current + 1}</h2>
+          <p className="k" style={{ fontSize: 15 }}>ยังไม่ประกาศ เปิดแจ้งเตือนไว้ เราจะส่งให้ทาง LINE ทันทีที่ประกาศ</p>
+          <div style={{ marginTop: 10 }}><FollowButton /></div>
+        </div>
+      )}
       <Legend />
       <p className="hint">แสดงเฉพาะตัวเลขรวมของโรงเรียน ไม่มีชื่อหรือรูปนักเรียน</p>
     </div>

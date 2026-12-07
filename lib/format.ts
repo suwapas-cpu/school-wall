@@ -1,6 +1,11 @@
 import type { Level, SourceLevel } from "./types";
 
 export const LV: Record<Level, string> = { M1: "ม.1", M4: "ม.4" };
+export const SECTOR_TH = { government: "รัฐ", private: "เอกชน" } as const;
+export const AFFIL_TH: Record<string, string> = { Catholic: "คาทอลิก", Christian: "คริสต์", "royal patronage": "ในพระบรมราชินูปถัมภ์" };
+export const GENDER_TH: Record<string, string> = { boys: "ชาย", girls: "หญิง", mixed: "สหศึกษา" };
+/** 63913 -> "63,913" ; 137700 -> "137,700" */
+export const baht = (n: number) => `${nf(n)} บาท`;
 export const nf = (n: number) => Math.round(n).toLocaleString("en-US");
 export const ratioText = (r: number) => `1 : ${r.toFixed(1)}`;
 
